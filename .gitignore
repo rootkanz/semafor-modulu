@@ -1,0 +1,6 @@
+*.o
+*.a
+semafor/tests/test_ksem
+semafor/examples/uretici_tuketici
+semafor/examples/yazici_surecler
+sunum/yaris
