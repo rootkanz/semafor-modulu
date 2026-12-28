@@ -1,27 +1,16 @@
-CC      ?= gcc
-CFLAGS  ?= -O2 -g
-CFLAGS  += -std=c11 -Wall -Wextra -Wpedantic -Iinclude -pthread
+CFLAGS = -Wall -Wextra -g -pthread
+ORNEKLER = ornek1_sayac ornek2_uretici_tuketici ornek3_filozoflar ornek4_surecler
 
-EXAMPLES = examples/uretici_tuketici examples/yazici_surecler
+all: $(ORNEKLER)
 
-all: libksem.a $(EXAMPLES)
+%: %.c semafor.c semafor.h
+	gcc $(CFLAGS) $< semafor.c -o $@
 
-libksem.a: src/ksem.o
-	$(AR) rcs $@ $^
-
-src/ksem.o: src/ksem.c include/ksem.h
-	$(CC) $(CFLAGS) -c $< -o $@
-
-examples/%: examples/%.c libksem.a
-	$(CC) $(CFLAGS) $< libksem.a -o $@
-
-tests/test_ksem: tests/test_ksem.c libksem.a
-	$(CC) $(CFLAGS) $< libksem.a -o $@
-
-test: tests/test_ksem
-	./tests/test_ksem
+test: test.c semafor.c semafor.h
+	gcc $(CFLAGS) test.c semafor.c -o test
+	./test
 
 clean:
-	rm -f libksem.a src/*.o tests/test_ksem $(EXAMPLES)
+	rm -f $(ORNEKLER) test
 
 .PHONY: all test clean

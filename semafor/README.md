@@ -1,53 +1,42 @@
 # Semafor modülü
 
-Linux için C ile yazılmış bir semafor modülü. En fazla 10 süreci ya da 20 iş
-parçacığını koordine eder, tek erişimi sağlar ve deadlock'a yol açacak
-istekleri reddeder. Hazır `sem_t` kullanılmaz.
+C ile yazılmış basit bir semafor. Linux'ta çalışır, `gcc` ve `make` gerekir.
 
-## Derleme ve çalıştırma
+## Fonksiyonlar
 
-`gcc` ve `make` gerekir.
+| Fonksiyon | Ne yapar |
+|---|---|
+| `semaphore_init(&S, değer)` | Semaforu başlatır |
+| `semaphore_wait(&S)` | Sayaç 0 ise bekler, sonra 1 azaltır |
+| `semaphore_signal(&S)` | Sayacı 1 artırır, bekleyen birini uyandırır |
+| `semaphore_wait_two(&A, &B)` | İki kaynağı hep aynı sırayla alır, deadlock'u önler |
+
+Derste `wait(S)` ve `signal(S)` diye geçen işlemlerdir. C kütüphanesinde bu
+adlar başka işler için kullanıldığından başlarına `semaphore_` eklendi.
+
+## Çalıştırma
 
 ```sh
-make                              # kütüphane ve örnekler
-make test                         # testler
-./examples/uretici_tuketici       # 5 iş parçacığı, ortak tampon
-./examples/yazici_surecler        # 10 süreç, tek yazıcı
+make                          # örnekleri derler
+make test                     # testleri çalıştırır
+./ornek1_sayac                # semaforsuz ve semaforlu sayaç
+./ornek2_uretici_tuketici     # üretici-tüketici
+./ornek3_filozoflar           # deadlock önleme
+./ornek4_surecler             # 12 süreç, aynı anda en fazla 10
 ```
 
-## Kullanım
+## Projenin koşulları
 
-```c
-ksem_manager_t *m;
-ksem_id_t yazici;
+- **Deadlock:** İki kaynak gerekiyorsa `semaphore_wait_two` kullanılır. Küçük
+  numaralı semafor hep önce alındığı için bekleme halkası oluşmaz.
+- **Tek kaynağa tek erişim:** Semafor 1 ile başlatılır.
+- **10 süreç ya da 20 iş parçacığı:** 10 ya da 20 ile başlatılan bir semafor
+  kullanılır. Fazladan gelen, yer açılana kadar bekler.
 
-ksem_manager_create(KSEM_MODE_THREAD, &m);
-ksem_create_resource(m, 1, 0, &yazici);   /* kapasite 1, sıra numarası 0 */
+## Sınırlar
 
-/* her iş parçacığında: */
-ksem_worker_register(m);
-if (ksem_wait(m, yazici) == KSEM_OK) {
-    /* yazıcıyı yalnızca bu iş parçacığı kullanıyor */
-    ksem_post(m, yazici);
-}
-ksem_worker_unregister(m);
-
-/* bütün iş parçacıkları bitince: */
-ksem_manager_destroy(m);
-```
-
-Kendi programınızı derlemek için:
-`gcc -Iinclude -pthread program.c libksem.a`
-
-## Dikkat edilecekler
-
-- Birden çok kaynak gerekiyorsa küçük `rank` değerinden büyüğe doğru alın. Ters
-  sırada istek `KSEM_EDEADLOCK` döndürür. Bu durumda eldekini bırakıp doğru
-  sırayla yeniden deneyin.
-- Dönüş değerini her zaman kontrol edin. `KSEM_OK` dışında bir sonuç, kaynağın
-  alınmadığı anlamına gelir.
-- Kaynağı tutan süreç çökerse kaynak serbest kalmaz. Bu olasılık varsa
-  `ksem_wait` yerine `ksem_timedwait` kullanın.
-- Süreç modunda yöneticiyi ve semaforları `fork()` çağrısından önce oluşturun.
-
-Kuralların gerekçesi `TASARIM.md`, bütün fonksiyonlar `include/ksem.h` içindedir.
+- İki kaynak `semaphore_wait_two` yerine ayrı ayrı ve ters sırayla alınırsa
+  deadlock olabilir.
+- 10 ve 20 sınırı, her iş parçacığı veya süreç işe başlarken `wait`, bitince
+  `signal` çağırırsa geçerlidir.
+- Semaforu tutan bir süreç çökerse `signal` çağrılmaz, bekleyenler bekler.

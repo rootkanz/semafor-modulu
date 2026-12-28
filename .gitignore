@@ -1,6 +1,6 @@
 *.o
-*.a
-semafor/tests/test_ksem
-semafor/examples/uretici_tuketici
-semafor/examples/yazici_surecler
-sunum/yaris
+semafor/test
+semafor/ornek1_sayac
+semafor/ornek2_uretici_tuketici
+semafor/ornek3_filozoflar
+semafor/ornek4_surecler
