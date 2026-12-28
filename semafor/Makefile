@@ -1,5 +1,6 @@
 CFLAGS = -Wall -Wextra -g -pthread
-ORNEKLER = ornek1_sayac ornek2_uretici_tuketici ornek3_filozoflar ornek4_surecler
+ORNEKLER = ornek1_sayac ornek2_uretici_tuketici ornek3_filozoflar ornek4_surecler \
+           ornek5_filozoflar_masa
 
 all: $(ORNEKLER)
 
