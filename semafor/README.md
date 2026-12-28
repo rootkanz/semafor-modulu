@@ -24,6 +24,7 @@ make test                     # testleri çalıştırır
 ./ornek3_filozoflar           # deadlock önleme
 ./ornek4_surecler             # 12 süreç, aynı anda en fazla 10
 ./ornek5_filozoflar_masa      # filozoflar, ikinci çözüm: masada en fazla 4 kişi
+./ornek6_banker               # Banker algoritması
 ```
 
 ## Projenin koşulları

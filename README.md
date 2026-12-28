@@ -4,7 +4,7 @@
 
 | Klasör | İçerik |
 |---|---|
-| [`semafor/`](semafor/) | Modülün kodu, beş örnek ve testler |
+| [`semafor/`](semafor/) | Modülün kodu, altı örnek ve testler |
 | [`rapor/`](rapor/) | Proje raporu (Word) |
 | [`sunum/`](sunum/) | Sunum (PowerPoint) |
 
